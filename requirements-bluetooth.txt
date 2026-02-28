@@ -1,0 +1,5 @@
+# iDotMatrix Bluetooth Dependencies (Optional)
+# Install with: pip install -r requirements-bluetooth.txt
+
+bleak>=0.21.0
+idotmatrix>=0.0.9

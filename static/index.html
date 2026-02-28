@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iDotMatrix Pixel Art Editor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/bluetooth.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>iDotMatrix Pixel Art Editor</h1>
+            <p>16x16 Pixel Grid for iDotMatrix Device</p>
+        </header>
+
+        <div class="main-layout">
+            <!-- Toolbar Sidebar -->
+            <aside class="toolbar">
+                <section class="tool-section">
+                    <h3>Grid Size</h3>
+                    <div class="grid-size-selector">
+                        <label>
+                            <input type="radio" name="gridSize" value="16" checked>
+                            <span>16x16</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="gridSize" value="32">
+                            <span>32x32</span>
+                        </label>
+                    </div>
+                </section>
+
+                <section class="tool-section">
+                    <h3>Tools</h3>
+                    <button class="tool-button active" data-tool="pencil">
+                        <span>✏️</span> Pencil
+                    </button>
+                    <button class="tool-button" data-tool="eyedropper">
+                        <span>💧</span> Eyedropper
+                    </button>
+                    <button class="tool-button" data-tool="fill">
+                        <span>🪣</span> Fill
+                    </button>
+                    <button class="tool-button" data-tool="eraser">
+                        <span>🧹</span> Eraser
+                    </button>
+                    <button id="clearBtn" class="action-button">
+                        🗑️ Clear Canvas
+                    </button>
+                </section>
+
+                <section class="tool-section">
+                    <h3>Colors</h3>
+                    <div class="color-inputs">
+                        <div class="color-input-group">
+                            <label for="drawColor">Draw:</label>
+                            <input type="color" id="drawColor" value="#000000">
+                            <span id="drawColorHex">#000000</span>
+                        </div>
+                        <div class="color-input-group">
+                            <label for="bgColor">Background:</label>
+                            <input type="color" id="bgColor" value="#ffffff">
+                            <span id="bgColorHex">#ffffff</span>
+                        </div>
+                    </div>
+                    <div class="color-presets" id="colorPresets">
+                        <h4>Presets</h4>
+                        <div id="presetSwatches"></div>
+                    </div>
+                </section>
+
+                <section class="tool-section">
+                    <h3>Import</h3>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                    <button id="importBtn" class="action-button">
+                        📁 Import Image
+                    </button>
+                </section>
+
+                <section class="tool-section">
+                    <h3>Export</h3>
+                    <button id="exportPNG" class="action-button">
+                        💾 Export PNG
+                    </button>
+                    <button id="exportGIF" class="action-button">
+                        🎬 Export GIF
+                    </button>
+                </section>
+
+                <section class="tool-section">
+                    <h3>Animation Frames</h3>
+
+                    <!-- Animation Preview Controls -->
+                    <div class="animation-controls">
+                        <div class="playback-buttons">
+                            <button id="playBtn" class="control-button">▶️ Play</button>
+                            <button id="pauseBtn" class="control-button" disabled>⏸️ Pause</button>
+                            <button id="stopBtn" class="control-button" disabled>⏹️ Stop</button>
+                        </div>
+                        <div class="playback-info">
+                            <span id="frameCounter">Frame 1/1</span>
+                        </div>
+                        <div class="playback-speed">
+                            <label>Speed: <span id="speedValue">1x</span></label>
+                            <input type="range" id="speedSlider" min="50" max="200" value="100" step="10">
+                        </div>
+                    </div>
+
+                    <div id="frameList" class="frame-list"></div>
+                    <button id="addFrameBtn" class="action-button">
+                        ➕ Add Frame
+                    </button>
+                </section>
+
+                <!-- Bluetooth Control Section (Experimental) -->
+                <section class="tool-section bluetooth-section" id="bluetoothSection" style="display: none;">
+                    <h3>🔵 iDotMatrix Bluetooth (Experimental)</h3>
+
+                    <!-- Not Available Message -->
+                    <div id="bluetoothUnavailable" class="info-message" style="display: none;">
+                        <p>Bluetooth not available. Server missing dependencies.</p>
+                        <small>Install: pip install bleak idotmatrix</small>
+                    </div>
+
+                    <!-- Available: Show Controls -->
+                    <div id="bluetoothAvailable" style="display: none;">
+                        <!-- Connection Status -->
+                        <div class="connection-status">
+                            <div id="statusDisconnected" class="status-indicator status-disconnected">
+                                ⚪ Not Connected
+                            </div>
+                            <div id="statusConnected" class="status-indicator status-connected" style="display: none;">
+                                🟢 Connected: <span id="connectedDeviceName"></span>
+                            </div>
+                        </div>
+
+                        <!-- Device Discovery -->
+                        <div id="deviceDiscovery">
+                            <button id="scanBtn" class="action-button">🔍 Scan for Devices</button>
+                            <div id="scanSpinner" class="spinner" style="display: none;">
+                                Scanning... (10s)
+                            </div>
+
+                            <div id="deviceListContainer" style="display: none;">
+                                <label for="deviceSelect">Select Device:</label>
+                                <select id="deviceSelect" class="device-select">
+                                    <option value="">-- Select a device --</option>
+                                </select>
+                                <button id="connectBtn" class="action-button" disabled>Connect</button>
+                            </div>
+                        </div>
+
+                        <!-- Send Controls (shown when connected) -->
+                        <div id="sendControls" style="display: none;">
+                            <button id="sendFrameBtn" class="action-button">📤 Send Current Frame</button>
+                            <button id="sendAnimationBtn" class="action-button">🎬 Send Animation (GIF)</button>
+                            <button id="disconnectBtn" class="action-button secondary">🔌 Disconnect</button>
+                        </div>
+
+                        <!-- Status Messages -->
+                        <div id="bluetoothMessages" class="bluetooth-messages"></div>
+                    </div>
+
+                    <!-- Platform Warning (Windows) -->
+                    <div id="platformWarning" class="warning-message" style="display: none;">
+                        ⚠️ Windows Bluetooth support is experimental and may not work reliably.
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Main Canvas Area -->
+            <main class="canvas-area">
+                <div class="canvas-container">
+                    <canvas id="pixelGrid" width="512" height="512"></canvas>
+                </div>
+                <div class="canvas-info">
+                    <p>Click or drag to draw | Current Tool: <span id="currentTool">Pencil</span></p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="/static/js/grid.js"></script>
+    <script src="/static/js/colorPicker.js"></script>
+    <script src="/static/js/frameManager.js"></script>
+    <script src="/static/js/animationPlayer.js"></script>
+    <script src="/static/js/imageImport.js"></script>
+    <script src="/static/js/export.js"></script>
+    <script src="/static/js/bluetooth.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

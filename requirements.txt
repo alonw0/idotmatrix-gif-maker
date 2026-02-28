@@ -1,0 +1,8 @@
+Pillow>=10.0.0
+Flask>=3.0.0
+
+# Optional Bluetooth dependencies (experimental)
+# Install with: pip install bleak idotmatrix
+# Or: pip install -r requirements-bluetooth.txt
+bleak>=0.21.0
+idotmatrix>=0.0.9
